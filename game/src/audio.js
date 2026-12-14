@@ -51,6 +51,10 @@ export const sfx = {
   victory() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.32, 'triangle', 0.11, 0, i * 0.14)); },
   defeat() { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.36, 'triangle', 0.1, 0, i * 0.16)); },
   level() { tone(784, 0.16, 'sine', 0.1); tone(1175, 0.26, 'sine', 0.1, 0, 0.11); },
+  explode() { noise(0.55, 0.32, 0, 300); tone(90, 0.5, 'sawtooth', 0.16, -55); noise(0.3, 0.14, 0.05, 1200); },
+  poison() { tone(740, 0.2, 'sine', 0.07, -420); tone(520, 0.24, 'sine', 0.06, -300, 0.08); },
+  relic() { [659, 880, 1108, 1318].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, 0, i * 0.09)); },
+  promote() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.36, 'triangle', 0.11, 0, i * 0.1)); noise(0.4, 0.04, 0, 3200); },
   toggleMute() { muted = !muted; return muted; },
   get muted() { return muted; },
 };
