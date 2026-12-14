@@ -55,6 +55,9 @@ export const sfx = {
   poison() { tone(740, 0.2, 'sine', 0.07, -420); tone(520, 0.24, 'sine', 0.06, -300, 0.08); },
   relic() { [659, 880, 1108, 1318].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, 0, i * 0.09)); },
   promote() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.36, 'triangle', 0.11, 0, i * 0.1)); noise(0.4, 0.04, 0, 3200); },
+  song() { [392, 494, 587, 784, 587, 784].forEach((f, i) => tone(f, 0.3, 'sine', 0.1, 0, i * 0.11)); },
+  nova() { noise(0.45, 0.26, 0, 700); tone(140, 0.45, 'sawtooth', 0.14, 320); tone(880, 0.3, 'triangle', 0.09, -300, 0.05); },
+  bell() { tone(1046, 0.7, 'sine', 0.12); tone(1568, 0.5, 'sine', 0.06, 0, 0.02); },
   toggleMute() { muted = !muted; return muted; },
   get muted() { return muted; },
 };

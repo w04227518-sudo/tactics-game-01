@@ -1,7 +1,8 @@
-// Ashen Banner v2 — campaign data: terrain, classes, heroes, chapters,
-// relics, achievements. Terrain codes in maps:
+// Ashen Banner v3 — campaign data: terrain, classes, heroes, chapters,
+// relics, achievements, codex lore. Terrain codes in maps:
 //   . plain  F forest  H hill  W water  # wall  T fort  B bridge
 //   S ash    R rubble  X spike trap    V village (visit for aid)
+//   L lava (burns)    I ice (slippery)   G gatehouse (strong fort)
 export const TERRAIN = {
   '.': { name: 'Plain', cost: 1, def: 0, avo: 0, col: '#7fae56', col2: '#6f9c4a' },
   F: { name: 'Forest', cost: 2, def: 1, avo: 20, col: '#4e7d3a', col2: '#40682f' },
@@ -14,6 +15,9 @@ export const TERRAIN = {
   R: { name: 'Rubble', cost: 2, def: 1, avo: 5, col: '#97887a', col2: '#847465' },
   X: { name: 'Spike Trap', cost: 1, def: 0, avo: 0, trap: 5, col: '#a89a7c', col2: '#96865f' },
   V: { name: 'Village', cost: 1, def: 1, avo: 10, village: true, col: '#b5a06b', col2: '#a38d55' },
+  L: { name: 'Lava', cost: 2, def: 0, avo: 0, trap: 7, lava: true, col: '#c94a1e', col2: '#a83a16' },
+  I: { name: 'Ice', cost: 1, def: 0, avo: -10, ice: true, col: '#bfe3f2', col2: '#a5d2e8' },
+  G: { name: 'Gatehouse', cost: 1, def: 3, avo: 20, heal: 7, col: '#9a8a5c', col2: '#85744c' },
 };
 
 export const WEATHER = {
@@ -21,6 +25,9 @@ export const WEATHER = {
   rain: { label: 'Rain — ranged attacks −12 hit', hitMod: 0, rangedHitMod: -12 },
   ashfall: { label: 'Ashfall — all attacks −6 hit', hitMod: -6, rangedHitMod: -6 },
   emberwind: { label: 'Ember wind — crits +8', hitMod: 0, rangedHitMod: 0, critMod: 8 },
+  snow: { label: 'Snowfall — all attacks −9 hit', hitMod: -9, rangedHitMod: -9 },
+  storm: { label: 'Storm — ranged −18, crits +5', hitMod: -3, rangedHitMod: -18, critMod: 5 },
+  dawn: { label: 'Dawn light — heroes +6 hit', hitMod: 6, rangedHitMod: 6 },
 };
 
 // Hero classes carry a signature skill; promotion at level 3 renames the
@@ -34,6 +41,8 @@ export const CLASSES = {
   assassin: { label: 'Assassin', icon: '†', hp: 24, atk: 13, def: 2, spd: 11, mov: 6, range: [1, 1], col: '#3d8f8a', skill: 'Shadow Strike', skillDesc: 'Heavy strike, poisons target', cd: 3 },
   paladin: { label: 'Paladin', icon: '☀', hp: 34, atk: 11, def: 6, spd: 6, mov: 5, range: [1, 1], col: '#e0c060', skill: 'Aegis', skillDesc: 'Heal + ward allies in 2 tiles', cd: 4 },
   druid: { label: 'Druid', icon: '❧', hp: 26, atk: 12, def: 3, spd: 7, mov: 5, range: [1, 2], col: '#6fae4e', skill: 'Thornsnare', skillDesc: 'Root target + neighbours', cd: 4 },
+  skald: { label: 'Skald', icon: '♪', hp: 25, atk: 10, def: 3, spd: 8, mov: 5, range: [1, 2], col: '#c95c8a', skill: 'War Song', skillDesc: 'Inspire allies in 2 tiles: +3 ATK, +10 hit', cd: 4 },
+  runeknight: { label: 'Runeknight', icon: 'ᚱ', hp: 32, atk: 13, def: 5, spd: 6, mov: 5, range: [1, 1], col: '#4a9ac9', skill: 'Rune Nova', skillDesc: 'Blast every foe beside you', cd: 4 },
   // --- enemy kinds (12 regular + 3 bosses + powder barrel) ---
   brigand: { label: 'Brigand', icon: '⚔', hp: 22, atk: 9, def: 3, spd: 6, mov: 5, range: [1, 1], col: '#a03d3d' },
   cultist: { label: 'Cultist', icon: '☾', hp: 18, atk: 11, def: 2, spd: 6, mov: 4, range: [1, 2], col: '#6e3d8f' },
@@ -47,15 +56,36 @@ export const CLASSES = {
   ballista: { label: 'Ballista', icon: '✛', hp: 24, atk: 13, def: 4, spd: 3, mov: 2, range: [2, 4], col: '#7a6238' },
   shade: { label: 'Shade', icon: '◐', hp: 21, atk: 12, def: 1, spd: 10, mov: 6, range: [1, 1], col: '#3d3d5c' },
   pikewall: { label: 'Pikewall', icon: '♖', hp: 32, atk: 9, def: 7, spd: 4, mov: 3, range: [1, 1], col: '#8a4a5c' },
+  dreadknight: { label: 'Dread Knight', icon: '♞', hp: 40, atk: 14, def: 7, spd: 6, mov: 5, range: [1, 1], col: '#2e2e42', bulky: true },
+  frostwitch: { label: 'Frost Witch', icon: '❄', hp: 22, atk: 13, def: 2, spd: 7, mov: 4, range: [1, 3], col: '#5c8ab0' },
+  emberhound: { label: 'Ember Hound', icon: '♞', hp: 24, atk: 12, def: 2, spd: 11, mov: 7, range: [1, 1], col: '#a83a1e', beast: true },
+  runegolem: { label: 'Rune Golem', icon: 'ᚦ', hp: 56, atk: 14, def: 9, spd: 2, mov: 3, range: [1, 2], col: '#3d5c6e', bulky: true },
   thornmother: { label: 'Thornmother', icon: '❀', hp: 52, atk: 14, def: 4, spd: 6, mov: 4, range: [1, 2], col: '#7a2e4e', boss: true, poisoner: true },
   gatewarden: { label: 'Gate Warden', icon: '⬣', hp: 72, atk: 15, def: 9, spd: 3, mov: 3, range: [1, 1], col: '#4a3d5c', boss: true, bulky: true },
-  warlord: { label: 'Ash Warlord', icon: '♛', hp: 68, atk: 16, def: 7, spd: 7, mov: 5, range: [1, 2], col: '#5c1f2e', boss: true },
+  bellkeeper: { label: 'Bell Keeper', icon: '🔔', hp: 64, atk: 15, def: 6, spd: 8, mov: 5, range: [1, 3], col: '#6e5a1e', boss: true },
+  frostmother: { label: 'Frostmother', icon: '✻', hp: 70, atk: 16, def: 5, spd: 7, mov: 4, range: [1, 3], col: '#2e5c7a', boss: true },
+  dreadlord: { label: 'Dread Lord', icon: '♜', hp: 84, atk: 17, def: 8, spd: 7, mov: 5, range: [1, 2], col: '#1e1e30', boss: true, bulky: true },
+  warlord: { label: 'Ash Warlord', icon: '♛', hp: 82, atk: 17, def: 7, spd: 7, mov: 5, range: [1, 2], col: '#5c1f2e', boss: true },
   barrel: { label: 'Powder Barrel', icon: '✸', hp: 8, atk: 0, def: 0, spd: 0, mov: 0, range: [1, 1], col: '#a86a2e', object: true },
 };
 
 export const PROMOTIONS = {
   knight: 'Bannerlord', archer: 'Hawkeye', mage: 'Archmage', cleric: 'Saint',
   lancer: 'Dragoon', assassin: 'Nightblade', paladin: 'Crusader', druid: 'Thornwarden',
+  skald: 'Warsinger', runeknight: 'Runelord',
+};
+
+export const LORE = {
+  knight: 'Brann held the ford alone for a night, then raised the banner so others could find him.',
+  archer: 'Wren counts arrows the way misers count coins, and never spends one without profit.',
+  mage: 'Odile reads battlefields like star charts: every foe already written, already falling.',
+  cleric: 'Mother Sable buried three armies and swore the fourth would bury her standing.',
+  lancer: 'Cass rides faster than bad news and hits almost as hard.',
+  assassin: 'Nyx was the warlord\'s own shadow once. She keeps his secrets, and his weaknesses.',
+  paladin: 'Aldous tolls the bells himself, so the villages know the banner still flies.',
+  druid: 'Rowan speaks for the emberwood, and the emberwood answers with thorns.',
+  skald: 'Sigrid sings the fallen back onto their feet — verses first, then swords.',
+  runeknight: 'Torvald carved his oath into his own shield. The runes have never let him break it.',
 };
 
 // joinChapter = chapter index from which the hero deploys.
@@ -68,6 +98,8 @@ export const HEROES = [
   { cls: 'assassin', name: 'Nyx', joinChapter: 2, joinNote: 'Nyx the Assassin slips out of the causeway mist and joins the banner.' },
   { cls: 'paladin', name: 'Ser Aldous', joinChapter: 4, joinNote: 'Ser Aldous the Paladin answers the tolling bells and joins the banner.' },
   { cls: 'druid', name: 'Rowan', joinChapter: 5, joinNote: 'Rowan the Druid rises from the aqueduct reeds and joins the banner.' },
+  { cls: 'skald', name: 'Sigrid', joinChapter: 7, joinNote: 'Sigrid the Skald sings the banner over the cinder gate and joins it.' },
+  { cls: 'runeknight', name: 'Torvald', joinChapter: 8, joinNote: 'Torvald the Runeknight breaks his frozen oath-stone and joins the banner.' },
 ];
 
 // Relic draft between chapters: pick 1 of 3, kept for the whole run.
@@ -84,6 +116,14 @@ export const RELICS = [
   { id: 'greedy-ledger', icon: '📒', name: 'Greedy Ledger', desc: '+40% score from kills and villages' },
   { id: 'moonwater', icon: '🌙', name: 'Moonwater Flask', desc: 'Heroes heal 3 HP each player phase' },
   { id: 'duelist', icon: '🤺', name: 'Duelist Gloves', desc: 'Flanking deals +3 extra damage' },
+  { id: 'storm-banner', icon: '🌩', name: 'Storm Banner', desc: 'Skills deal +4 damage' },
+  { id: 'frost-charm', icon: '❄', name: 'Frost Charm', desc: 'Heroes ignore weather hit penalties' },
+  { id: 'giant-belt', icon: '🏋', name: 'Giant Belt', desc: 'All heroes +14 max HP, -1 MOV' },
+  { id: 'sniper-scope', icon: '🎯', name: 'Sniper Scope', desc: 'Ranged heroes +1 range' },
+  { id: 'blood-banner', icon: '🩸', name: 'Blood Banner', desc: '+1 ATK for every 3 foes felled this chapter' },
+  { id: 'sage-tome', icon: '📖', name: 'Sage Tome', desc: 'Heroes gain +60% XP' },
+  { id: 'aegis-heart', icon: '💛', name: 'Aegis Heart', desc: 'Heroes start each chapter warded' },
+  { id: 'ember-crown', icon: '👑', name: 'Ember Crown', desc: 'Boss kills grant +900 score' },
 ];
 
 // objective: {type:'rout'} | {type:'boss'} | {type:'seize',x,y} | {type:'survive',turns}
@@ -253,29 +293,130 @@ export const CHAPTERS = [
     reinforce: { turn: 5, list: [['warg', 0, 8], ['warg', 11, 8]] },
   },
   {
+    title: 'Chapter VIII — The Silent Belfry', par: 9, weather: 'storm',
+    intro: 'The Bell Keeper has silenced every tower. Make the bells ring again.',
+    objective: { type: 'boss' },
+    side: { type: 'villages', need: 1, label: 'Side: aid a village', bonus: 300 },
+    dialogue: [
+      ['Mother Sable', 'No bells. In forty years, this valley has never been silent.'],
+      ['Sigrid', 'Then let my song be the first bell they hear.'],
+      ['Ser Brann', 'Banner up. We take the belfry before the storm takes us.'],
+    ],
+    map: [
+      '....GGGG....',
+      '..F.G..G.F..',
+      '....R..R....',
+      '.FF..XX..FF.',
+      '..V..HH..V..',
+      '....F..F....',
+      '.H...LL...H.',
+      '....F..F....',
+      '..F......F..',
+    ],
+    spawns: [[5, 8], [4, 8], [6, 8], [5, 7], [7, 8], [3, 8], [2, 7], [8, 7], [6, 8]],
+    enemies: [
+      ['bellkeeper', 5, 0, 'The Bell Keeper'], ['dreadknight', 4, 2],
+      ['dreadknight', 7, 2], ['ballista', 2, 3], ['ballista', 9, 3],
+      ['cultist', 3, 5], ['cultist', 8, 5], ['acolyte', 6, 0],
+      ['shade', 4, 4], ['shade', 7, 4], ['hexer', 5, 3],
+      ['barrel', 4, 6], ['barrel', 7, 6], ['emberhound', 1, 6], ['emberhound', 10, 6],
+    ],
+    reinforce: { turn: 4, list: [['shade', 0, 3], ['shade', 11, 3], ['emberhound', 5, 8]] },
+  },
+  {
+    title: 'Chapter IX — The Frostmother\'s Lake', par: 9, weather: 'snow',
+    intro: 'A frozen lake, a grieving frostmother, and Torvald\'s oath-stone.',
+    objective: { type: 'boss' },
+    side: { type: 'noFalls', label: 'Side: no hero falls', bonus: 350 },
+    dialogue: [
+      ['Torvald', 'My oath is frozen in that lake. So is she.'],
+      ['Odile', 'Ice remembers every spell ever cast on it. Tread carefully.'],
+      ['Wren', 'Careful is my middle name. Shooting is my first.'],
+    ],
+    map: [
+      'II..FFFF..II',
+      '.I..F..F..I.',
+      '..IIIIIIII..',
+      '.F.II..II.F.',
+      '....IIII....',
+      '..F.II..II..',
+      '.HH..XX..HH.',
+      '....F..F....',
+      '..V......V..',
+    ],
+    spawns: [[5, 8], [4, 8], [6, 8], [5, 7], [7, 8], [3, 8], [2, 7], [8, 7], [6, 8], [4, 7]],
+    enemies: [
+      ['frostmother', 5, 1, 'The Frostmother'], ['frostwitch', 3, 2],
+      ['frostwitch', 8, 2], ['runegolem', 4, 3], ['runegolem', 7, 3],
+      ['dreadknight', 5, 4], ['crossbow', 2, 4], ['crossbow', 9, 4],
+      ['acolyte', 6, 1], ['shade', 3, 5], ['shade', 8, 5],
+      ['barrel', 4, 6], ['barrel', 7, 6], ['warg', 1, 6], ['warg', 10, 6],
+    ],
+    reinforce: { turn: 5, list: [['frostwitch', 0, 2], ['frostwitch', 11, 2]] },
+  },
+  {
+    title: 'Chapter X — The Dread Road', par: 10, weather: 'ashfall',
+    intro: 'The Dread Lord guards the last road to Vharok. Seize his gatehouse.',
+    objective: { type: 'seize', x: 6, y: 1 },
+    side: { type: 'barrels', need: 1, label: 'Side: blow up a barrel', bonus: 250 },
+    dialogue: [
+      ['Nyx', 'The Dread Lord taught Vharok cruelty. He will not yield the road.'],
+      ['Ser Aldous', 'Then we shall be the lesson he never learned: mercy, with a hammer.'],
+      ['Cass', 'Last road, everyone. Ride like the dawn is chasing us.'],
+    ],
+    map: [
+      'SS..GGGG..SS',
+      '.S..G..G..S.',
+      '..HH.LL.HH..',
+      'F...R..R...F',
+      '..X..TT..X..',
+      '.F..L..L..F.',
+      '....F..F....',
+      '.HH..XX..HH.',
+      '....F..F....',
+    ],
+    spawns: [[5, 8], [4, 8], [6, 8], [5, 7], [7, 8], [3, 8], [2, 7], [8, 7], [6, 8], [4, 7]],
+    enemies: [
+      ['dreadlord', 5, 1, 'The Dread Lord'], ['dreadknight', 4, 2],
+      ['dreadknight', 7, 2], ['runegolem', 3, 4], ['runegolem', 8, 4],
+      ['ballista', 2, 3], ['ballista', 9, 3], ['acolyte', 6, 0],
+      ['hexer', 4, 5], ['hexer', 7, 5], ['emberhound', 1, 6],
+      ['emberhound', 10, 6], ['barrel', 5, 6], ['barrel', 6, 6],
+      ['shade', 3, 6], ['shade', 8, 6],
+    ],
+    reinforce: { turn: 4, list: [['dreadknight', 0, 5], ['dreadknight', 11, 5], ['emberhound', 5, 8]] },
+  },
+  {
     title: 'Final Chapter — The Ash Warlord', par: 10, weather: 'emberwind',
     intro: 'End the war. Fell Vharok on his burning fort.',
     objective: { type: 'boss' },
+    side: { type: 'par', label: 'Side: finish at or under par', bonus: 400 },
+    dialogue: [
+      ['Vharok', 'Ten little banners against the ash. Come and burn.'],
+      ['Ser Brann', 'We did not come to burn, Vharok. We came to put you out.'],
+      ['Sigrid', 'Sing with me, banner — this is the verse they will remember!'],
+    ],
     map: [
       'S...TTTT...S',
       '..F.T..T.F..',
       '....####....',
       '.FF..XX..FF.',
       '....HH.HH...',
-      '..F......F..',
+      '..F.L..L.F..',
       '.S..F..F..S.',
       '....F..F....',
       '..F......F..',
     ],
-    spawns: [[5, 8], [4, 8], [6, 8], [5, 7], [7, 8], [3, 8], [2, 7], [8, 7]],
+    spawns: [[5, 8], [4, 8], [6, 8], [5, 7], [7, 8], [3, 8], [2, 7], [8, 7], [6, 8], [4, 7]],
     enemies: [
       ['warlord', 5, 0, 'Vharok, the Ash Warlord'], ['golem', 4, 1],
       ['golem', 7, 1], ['cultist', 3, 3], ['cultist', 8, 3],
       ['ballista', 2, 4], ['ballista', 9, 4], ['acolyte', 6, 0],
       ['shade', 4, 4], ['shade', 7, 4], ['hexer', 5, 3],
+      ['dreadknight', 4, 5], ['dreadknight', 7, 5],
       ['barrel', 4, 6], ['barrel', 7, 6],
     ],
-    reinforce: { turn: 4, list: [['warg', 0, 6], ['warg', 11, 6], ['shade', 0, 3]] },
+    reinforce: { turn: 4, list: [['warg', 0, 6], ['warg', 11, 6], ['shade', 0, 3], ['emberhound', 11, 3]] },
   },
 ];
 
@@ -300,11 +441,34 @@ export const ACHIEVEMENTS = [
   { id: 'survive', name: 'Hold the Line', desc: 'Survive the aqueduct' },
   { id: 'poison', name: 'Venom Kiss', desc: 'Poison 4 foes in one run' },
   { id: 'full-banner', name: 'Full Banner', desc: 'Field all eight heroes' },
+  { id: 'bell', name: 'Bellringer', desc: 'Defeat the Bell Keeper' },
+  { id: 'frost', name: 'Thaw', desc: 'Defeat the Frostmother' },
+  { id: 'dread', name: 'Dread Road Open', desc: 'Clear the Dread Road' },
+  { id: 'ten-banner', name: 'Tenfold Banner', desc: 'Field all ten heroes' },
+  { id: 'song', name: 'War Song', desc: 'Inspire allies with Sigrid' },
+  { id: 'nova', name: 'Rune Nova', desc: 'Blast 2+ foes with one Rune Nova' },
+  { id: 'side', name: 'Side Quest', desc: 'Complete a side objective' },
+  { id: 'daily', name: 'Daily Banner', desc: 'Clear a daily challenge' },
+  { id: 'endless', name: 'Endless Ash', desc: 'Survive 5 endless waves' },
+  { id: 'codex', name: 'Chronicler', desc: 'Open the codex' },
 ];
 
 export const RIVALS = [
-  ['General Mira Voss', 12400], ['Captain Ilya Ren', 10850],
-  ['The Hollow Saint', 9230], ['Sera of the Ford', 7610],
-  ['Old Tam Wick', 5920], ['Pell the Scout', 4315],
-  ['Widow Anka', 2940],
+  ['General Mira Voss', 16800], ['Captain Ilya Ren', 14750],
+  ['The Hollow Saint', 12530], ['Sera of the Ford', 10310],
+  ['Old Tam Wick', 8020], ['Pell the Scout', 5845],
+  ['Widow Anka', 3980],
+];
+
+export const ENDLESS_WAVES = [
+  ['brigand', 'spearman', 'crossbow', 'warg'],
+  ['cultist', 'hexer', 'shade', 'spearman', 'acolyte'],
+  ['dreadknight', 'frostwitch', 'emberhound', 'ballista'],
+  ['golem', 'runegolem', 'shade', 'hexer', 'dreadknight'],
+  ['thornmother', 'dreadknight', 'frostwitch', 'emberhound'],
+  ['gatewarden', 'runegolem', 'ballista', 'shade', 'acolyte'],
+  ['bellkeeper', 'dreadknight', 'emberhound', 'frostwitch'],
+  ['frostmother', 'runegolem', 'shade', 'dreadknight'],
+  ['dreadlord', 'golem', 'ballista', 'hexer', 'emberhound'],
+  ['warlord', 'dreadknight', 'runegolem', 'frostwitch', 'shade'],
 ];
